@@ -1,4 +1,4 @@
-DECLARE @tableName NVARCHAR(255) = 'Animal'; -- Database Name to DROP
+DECLARE @tableName NVARCHAR(255) = 'GROUPTABLE'; -- Database Name to DROP
 DECLARE @schema     NVARCHAR(255) = 'Zoo';
 DECLARE @sql        NVARCHAR(MAX) = N'';
 
