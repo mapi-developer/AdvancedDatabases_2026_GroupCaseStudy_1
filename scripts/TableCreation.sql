@@ -1,6 +1,7 @@
 create table Zoo.BiologicalClass(
   BiologicalClassId int identity(1,1) not null,
   Name varchar(100) not null,
+  LastModified datetime default sysdatetime(),
 
   constraint PK_BiologicalClass primary key clustered (BiologicalClassId)
 )
@@ -9,6 +10,7 @@ GO
 create table Zoo.Climate(
   ClimateId int identity(1,1) not null,
   Name varchar(100) not null,
+  LastModified datetime default sysdatetime(),
 
   constraint PK_Climate primary key clustered (ClimateId)
 )
@@ -17,6 +19,7 @@ GO
 create table Zoo.ObservationType(
   TypeId int identity(1,1) not null,
   Name varchar(100) not null,
+  LastModified datetime default sysdatetime(),
 
   constraint PK_ObservationType primary key clustered (TypeId)
 )
@@ -25,6 +28,7 @@ GO
 create table Zoo.EnclosureType(
   TypeId int identity(1,1) not null,
   Name varchar(100) not null,
+  LastModified datetime default sysdatetime(),
 
   constraint PK_EnclosureType primary key clustered (TypeId)
 )
@@ -34,6 +38,7 @@ create table Zoo.Zone(
   ZoneId int identity(1,1) not null,
   ClimateId int not null,
   Name varchar(100) not null,
+  LastModified datetime default sysdatetime(),
 
   constraint PK_Zone primary key clustered (ZoneId),
   constraint FK_Zone_Climate foreign key (ClimateId)
@@ -47,6 +52,7 @@ create table Zoo.Species(
   BiologicalClassId int not null,
   ScientificName varchar(100) not null,
   CommonName varchar(100),
+  LastModified datetime default sysdatetime(),
 
   constraint PK_Species primary key clustered (SpeciesId),
   constraint FK_Species_BiologicaslClass foreign key (BiologicalClassId)
@@ -58,6 +64,7 @@ GO
 create table Zoo.ZoneSpecies(
   ZoneId int not null,
   SpeciesId int not null,
+  LastModified datetime default sysdatetime(),
 
   constraint PK_ZoneSpecies primary key clustered (ZoneId, Speciesid),
   constraint FK_ZoneSpecies_Zone foreign key (ZoneId)
@@ -76,6 +83,7 @@ create table Zoo.Keeper(
   LastName varchar(100) not null,
   HireDate date not null
     constraint DF_Species_HireDate default (sysdatetime()),
+  LastModified datetime default sysdatetime(),
 
   constraint PK_Keeper primary key clustered (KeeperId),
   constraint FK_Keeper_BiologicalClass foreign key (Specialty)
@@ -91,6 +99,7 @@ create table Zoo.Animal(
   Name varchar(100) not null,
   Origin varchar(100) not null,
   BirthYear int not null,
+  LastModified datetime default sysdatetime(),
 
   constraint PK_Animal primary key clustered (AnimalId),
   constraint FK_Animal_Keeper foreign key (DesignedKeeperId)
@@ -110,6 +119,7 @@ create table Zoo.Observation(
   Description varchar(200),
   ObservationDate date not null
     constraint DF_Observation_ObservationDate default (sysdatetime()),
+  LastModified datetime default sysdatetime(),
 
   constraint PK_Observation primary key clustered (ObservationId),
   constraint FK_Observation_Keeper foreign key (KeeperId)
@@ -129,6 +139,7 @@ create table Zoo.Enclosure(
   ZoneId int not null,
   TypeId int not null,
   MaxCapacity int not null,
+  LastModified datetime default sysdatetime(),
 
   constraint PK_Enclosure primary key clustered (EnclosureId),
   constraint FK_Enclosure_Zone foreign key (ZoneId)
@@ -146,6 +157,7 @@ create table Zoo.Housing(
   EnclosureId int not null,
   StartDate date,
   EndDate date,
+  LastModified datetime default sysdatetime(),
 
   constraint PK_Housing primary key (HousingId),
   constraint FK_Housing_Animal foreign key (AnimalId)
@@ -156,3 +168,47 @@ create table Zoo.Housing(
     on delete no action
 )
 GO
+
+create table Zoo.DimKeeper(
+  KeeperId int,
+  FirstName varchar(100) not null,
+  LastName varchar(100) not null,
+  HireDate datetime not null,
+
+  constraint PK_DimKeeper primary key clustered(KeeperId)
+)
+
+create table Zoo.DimZone(
+  ZoneId int,
+  Name varchar(100) not null,
+
+  constraint PK_DimZone primary key clustered(ZoneId)
+)
+
+create table Zoo.DimDate(
+  Date datetime,
+  Quarter int not null,
+  Year int not null,
+  Month int not null,
+  Day int not null,
+
+  constraint PK_DimDate primary key clustered(Date)
+)
+
+create table Zoo.HousingOccupancy(
+  EnclosureId int not null,
+  AnimalId int not null,
+  ZoneId int not null,
+  Date datetime,
+
+  constraint PK_HousingOccupancy primary key clustered(EnclosureId),
+  constraint FK_HousingOccupancy_DimAnimal foreign key (AnimalId)
+    references Zoo.DimAnimal(AnimalId)
+    on delete no action,
+  constraint FK_HousingOccupancy_DimZone foreign key (ZoneId)
+    references Zoo.DimZone(ZoneId)
+    on delete no action,
+  constraint FK_HousingOccupancy_DimDate foreign key (Date)
+    references Zoo.DimDate(Date)
+    on delete no action
+)
