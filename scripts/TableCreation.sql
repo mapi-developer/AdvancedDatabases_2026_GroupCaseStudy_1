@@ -170,12 +170,20 @@ create table Zoo.Housing(
 GO
 
 create table Zoo.DimKeeper(
-  KeeperId int,
+  KeeperId int not null,
   FirstName varchar(100) not null,
   LastName varchar(100) not null,
   HireDate datetime not null,
 
   constraint PK_DimKeeper primary key clustered(KeeperId)
+)
+
+create table Zoo.DimSpecies(
+  Speciesid int not null,
+  ScientificName varchar(100) not null,
+  CommonName varchar(100) not null,
+
+  constraint PK_DimSpecies primary key clustered(Speciesid)
 )
 
 create table Zoo.DimZone(
@@ -186,29 +194,44 @@ create table Zoo.DimZone(
 )
 
 create table Zoo.DimDate(
-  Date datetime,
+  [Date] datetime,
   Quarter int not null,
   Year int not null,
   Month int not null,
   Day int not null,
 
-  constraint PK_DimDate primary key clustered(Date)
+  constraint PK_DimDate primary key clustered([Date])
+)
+
+create table Zoo.DimAnimal(
+  AnimalId int not null,
+  DesignatedKeeperId int,
+  SpeciesId int,
+  [Name] varchar(100) not null,
+  Origin varchar(100) not null,
+  Birthyear int
+
+  constraint PK_DimAnimal primary key clustered (AnimalId),
+  constraint FK_DimAnimal_DimKeeper foreign key (DesignatedKeeperId) 
+    references Zoo.DimKeeper(KeeperID),
+  constraint FK_DimAnimal_DimSpecies foreign key (SpeciesId) 
+    references Zoo.DimSpecies(SpeciesId)
 )
 
 create table Zoo.HousingOccupancy(
   EnclosureId int not null,
   AnimalId int not null,
   ZoneId int not null,
-  Date datetime,
+  [Date] datetime,
 
-  constraint PK_HousingOccupancy primary key clustered(EnclosureId),
+  constraint PK_HousingOccupancy primary key clustered(EnclosureId, AnimalId, [Date]),
   constraint FK_HousingOccupancy_DimAnimal foreign key (AnimalId)
     references Zoo.DimAnimal(AnimalId)
     on delete no action,
   constraint FK_HousingOccupancy_DimZone foreign key (ZoneId)
     references Zoo.DimZone(ZoneId)
     on delete no action,
-  constraint FK_HousingOccupancy_DimDate foreign key (Date)
-    references Zoo.DimDate(Date)
+  constraint FK_HousingOccupancy_DimDate foreign key ([Date])
+    references Zoo.DimDate([Date])
     on delete no action
 )

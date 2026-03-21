@@ -3,12 +3,10 @@ on Zoo.Animal
 for insert, update
 as
 begin
-    SET NOCOUNT ON;
+    set nocount on;
 
-    UPDATE zoo.Animal
-    SET LastModified = SYSDATETIME()
-    FROM zoo.Animal t
-    INNER JOIN inserted i ON t.AnimalId = i.AnimalId;
-END
-
-select * from zoo.DimDate
+    update zoo.Animal
+    set LastModified = sysdatetime()
+    from zoo.Animal t
+    inner join inserted i on t.AnimalId = i.AnimalId;
+end
